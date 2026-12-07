@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Danica &amp; Paolo – Capture the Moment</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +28,16 @@
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
   :focus-visible { outline: 2px solid #B76E79; outline-offset: 2px; }
+
+  body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  .app-nav { position:fixed; bottom:0; left:0; right:0; z-index:40; background:rgba(255,252,248,.96); backdrop-filter:blur(18px); border-top:1px solid #e6d7c8; padding:8px 12px calc(8px + env(safe-area-inset-bottom)); }
+  .nav-inner { max-width:600px; margin:auto; display:grid; grid-template-columns:repeat(5,1fr); gap:4px; }
+  .nav-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:54px; font-size:11px; color:#756662; border-radius:16px; }
+  .nav-item[aria-current=page] { color:#934e5a; background:#f4e1dc; font-weight:600; }
+  .nav-item svg { width:22px;height:22px; }
+  .hero { background:radial-gradient(ellipse at 90% 0%,#f4e1dc,transparent 65%),linear-gradient(135deg,#fffaf5,#f1e6d7); border:1px solid #e6d7c8; border-radius:32px; }
+  [data-screen][hidden] { display:none !important; }
+  @media(min-width:768px){ .app-nav { left:50%;right:auto;transform:translateX(-50%);width:600px;bottom:16px;border:1px solid #e6d7c8;border-radius:24px;box-shadow:0 8px 35px #4a3b3b18; } }
 </style>
 </head>
 <body class="font-sans antialiased">
@@ -37,22 +47,19 @@
   Connecting to the wedding gallery…
 </div>
 
-<!-- Header -->
-<header class="text-center px-6 pt-14 pb-10 max-w-2xl mx-auto">
-  <p class="text-rose font-serif italic text-xl">Capture the Moment &amp; Share the Love</p>
-  <h1 class="font-serif font-semibold text-5xl sm:text-7xl mt-3 leading-tight">Danica <span class="text-gold font-normal italic">&amp;</span> Paolo</h1>
-  <p class="mt-4 font-serif text-2xl text-ink/80">Friday, 12 February 2027</p>
-  <div class="gold-rule w-40 mx-auto my-6"></div>
-  <p class="text-ink/75 leading-relaxed max-w-md mx-auto">
-    Thank you for celebrating with us. Take a photo or choose pictures from your device and they will appear in our shared gallery for everyone to enjoy.
-  </p>
+<header class="max-w-6xl mx-auto px-5 py-5 flex items-center justify-between">
+  <button data-go="home" class="flex items-center gap-3 text-left"><span class="w-11 h-11 rounded-full border border-gold flex items-center justify-center font-serif text-xl">D&amp;P</span><span><span class="block font-serif text-xl leading-tight">The Wedding Collection</span><span class="text-[10px] tracking-widest uppercase text-ink/60">12 February 2027</span></span></button>
+  <span class="text-rose text-2xl" aria-hidden="true">♡</span>
 </header>
-
-<main class="max-w-6xl mx-auto px-4 pb-20">
-
+<main class="max-w-6xl mx-auto px-4 pb-8">
+<section data-screen="home" class="max-w-3xl mx-auto space-y-6">
+  <div class="hero text-center px-5 py-12 sm:py-16"><p class="text-rose uppercase tracking-[.2em] text-xs">A celebration of love</p><h1 class="font-serif text-5xl sm:text-7xl mt-4">Danica <span class="text-gold italic">&amp;</span> Paolo</h1><p class="font-serif text-xl mt-3">Friday, 12 February 2027</p><div class="gold-rule w-32 mx-auto my-5"></div><p class="text-sm text-ink/75">One celebration. Countless memories.</p><p class="text-sm text-ink/75 mt-2">Capture the moment &amp; share the love.</p></div>
+  <div><h2 class="font-serif text-3xl mb-3">Capture the love</h2><div class="grid grid-cols-2 gap-3"><button data-pick="cameraInput" class="bg-rose text-white rounded-3xl p-5 text-left"><span class="text-2xl block mb-3">◎</span><span class="font-serif text-2xl block">Take a photo</span><span class="text-xs">Capture the moment</span></button><button data-pick="galleryInput" class="bg-white border border-gold/40 rounded-3xl p-5 text-left"><span class="text-rose text-2xl block mb-3">▧</span><span class="font-serif text-2xl block">Upload photos</span><span class="text-xs">Share your memories</span></button></div></div>
+  <div><div class="flex items-center justify-between mb-3"><h2 class="font-serif text-3xl">Recent memories</h2><button data-go="gallery" class="text-rose text-sm">View gallery →</button></div><div id="recent" class="grid grid-cols-3 gap-2"></div><p id="recentEmpty" class="text-sm text-ink/60 py-5">Be the first to share a memory.</p></div>
+</section>
   <!-- Upload -->
-  <section aria-labelledby="uploadHeading" class="max-w-xl mx-auto">
-    <h2 id="uploadHeading" class="sr-only">Capture a moment</h2>
+  <section data-screen="capture" hidden aria-labelledby="uploadHeading" class="max-w-xl mx-auto">
+    <h2 id="uploadHeading" class="font-serif text-4xl mb-2">Share a memory</h2><p class="text-sm text-ink/60 mb-5">Choose a photo and leave a little love.</p>
 
     <!-- Step 1: camera -->
     <div id="captureCard">
@@ -104,7 +111,7 @@
   </section>
 
   <!-- Gallery -->
-  <section aria-labelledby="galleryHeading" class="mt-16">
+  <section data-screen="gallery" hidden aria-labelledby="galleryHeading" class="mt-4">
     <div class="text-center mb-8">
       <h2 id="galleryHeading" class="font-serif text-4xl">Our guests' memories</h2>
       <p id="count" class="text-ink/60 text-sm mt-1"></p>
@@ -115,10 +122,14 @@
     <p id="empty" class="text-center text-ink/60 py-10">No memories yet. Be the first to share one.</p>
     <div id="gallery" class="masonry"></div>
   </section>
+<section data-screen="wishes" hidden class="max-w-xl mx-auto"><h2 class="font-serif text-4xl mb-2">Words of love</h2><p class="text-sm text-ink/70 mb-5">Wedding wishes shared with photos.</p><button data-go="capture" class="rounded-full bg-rose text-white px-5 py-3 mb-5">Share a photo &amp; wish</button><div id="wishesList" class="space-y-3"></div></section>
+<section data-screen="about" hidden class="max-w-xl mx-auto"><div class="hero p-8 text-center"><h2 class="font-serif text-4xl">Made with love</h2><p class="mt-4">A shared digital album for Danica &amp; Paolo, 12 February 2027.</p></div><div class="bg-white rounded-3xl p-6 mt-5 space-y-4"><h3 class="font-serif text-2xl">How it works</h3><p>Capture or select up to 20 photos, add an optional wish, and upload. Photos are compressed before sharing.</p><p>Browse the gallery or download individual photos and the full ZIP collection.</p><p class="text-sm text-ink/70">Anyone with access to the website can view and download shared photos. Only share images you have permission to share.</p></div></section>
+<p id="appStatus" role="status" class="text-sm text-red-700 text-center mt-5"></p>
 </main>
 
 <footer class="text-center text-sm text-ink/50 pb-10">Made with love for Danica &amp; Paolo</footer>
 
+<nav class="app-nav" aria-label="Main navigation"><div class="nav-inner"><button class="nav-item" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg>Home</button><button class="nav-item" data-go="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 17 6-6 4 4 3-3 5 5"/><circle cx="15" cy="8" r="1"/></svg>Gallery</button><button class="nav-item" data-go="capture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="4"/></svg>Capture</button><button class="nav-item" data-go="wishes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5c-3-3-7-1-8 2-1-3-5-5-8-2-5 5 2 11 8 15 6-4 13-10 8-15z"/></svg>Wishes</button><button class="nav-item" data-go="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg>About</button></div></nav>
 <!-- Lightbox -->
 <div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Media preview">
   <button id="lbClose" class="absolute top-4 right-4 text-white text-4xl leading-none w-11 h-11" aria-label="Close preview">&times;</button>
@@ -134,8 +145,18 @@
   const db = createClient("https://wrvwuzepgpnrshymwbbo.supabase.co", "sb_publishable_jXbwtfRD4tiib_WUvcIBqg_xhTBe_S8");
   const bucket = db.storage.from("wedding-photos");
   const $ = id => document.getElementById(id);
-  const showError = msg => { $("formError").textContent = msg; $("formError").classList.toggle("hidden", !msg); };
+  const showError = msg => { $("appStatus").textContent = msg; $("formError").textContent = msg; $("formError").classList.toggle("hidden", !msg); };
   const success = msg => { $("success").textContent = msg; $("success").classList.toggle("hidden", !msg); };
+  function navigate(page){
+    if(!["home","gallery","capture","wishes","about"].includes(page))page="home";
+    document.querySelectorAll("[data-screen]").forEach(el=>el.hidden=el.dataset.screen!==page);
+    document.querySelectorAll(".nav-item").forEach(el=>el.dataset.go===page?el.setAttribute("aria-current","page"):el.removeAttribute("aria-current"));
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll("[data-go]").forEach(el=>el.addEventListener("click",()=>{location.hash=el.dataset.go;navigate(el.dataset.go);}));
+  document.querySelectorAll("[data-pick]").forEach(el=>el.addEventListener("click",()=>{location.hash="capture";navigate("capture");if(!busy)$(el.dataset.pick).click();}));
+  window.addEventListener("hashchange",()=>navigate(location.hash.slice(1)));
+  navigate(location.hash.slice(1));
   let files = [], urls = [], busy = false, user;
   const ready = (async () => {
     const {data, error} = await db.auth.getSession(); if(error) throw error;
@@ -236,6 +257,11 @@
 
   function render(items) {
     gallery.replaceChildren();
+    $("recent").replaceChildren(); $("wishesList").replaceChildren();
+    $("recentEmpty").classList.toggle("hidden",items.length>0);
+    items.slice(0,6).forEach(m=>{const b=document.createElement("button"), im=document.createElement("img");im.src=m.url;im.alt=m.caption||"Wedding memory";im.loading="lazy";im.className="aspect-square w-full object-cover rounded-2xl";b.append(im);b.onclick=()=>openLightbox(m);$("recent").append(b);});
+    const wishes=items.filter(m=>m.caption); wishes.forEach(m=>{const card=document.createElement("article"), p=document.createElement("p"), n=document.createElement("p");card.className="bg-white rounded-2xl border border-gold/30 p-5";p.className="font-serif text-2xl break-words";p.textContent=m.caption;n.className="text-sm text-rose mt-2";n.textContent=m.name;card.append(p,n);$("wishesList").append(card);});
+    if(!wishes.length)$("wishesList").textContent="No wishes yet. Share a photo with a caption to leave one.";
     $("downloadAll").disabled=zipping || !items.length;
     $("empty").classList.toggle("hidden", items.length > 0);
     $("count").textContent = items.length ? `${items.length} shared so far` : "";
