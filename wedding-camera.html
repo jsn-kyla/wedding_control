@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danica &amp; Paolo – Capture the Moment</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      colors: { cream: '#FBF6EF', blush: '#F4E1DC', rose: '#B76E79', gold: '#C2A27A', ink: '#4A3B3B' },
+      fontFamily: { serif: ['"Cormorant Garamond"', 'Georgia', 'serif'], sans: ['Jost', 'system-ui', 'sans-serif'] }
+    } }
+  };
+</script>
+<style>
+  body { background: #FBF6EF; color: #4A3B3B; }
+  .masonry { column-count: 2; column-gap: 0.75rem; }
+  @media (min-width: 768px) { .masonry { column-count: 3; column-gap: 1rem; } }
+  @media (min-width: 1100px) { .masonry { column-count: 4; } }
+  .masonry > * { break-inside: avoid; margin-bottom: 0.75rem; }
+  @media (min-width: 768px) { .masonry > * { margin-bottom: 1rem; } }
+  .gold-rule { height: 1px; background: linear-gradient(90deg, transparent, #C2A27A, transparent); }
+  .card { animation: rise .5s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+  :focus-visible { outline: 2px solid #B76E79; outline-offset: 2px; }
+</style>
+</head>
+<body class="font-sans antialiased">
+
+<!-- Setup notice (hidden automatically once Firebase config is filled in) -->
+<div id="setupNotice" class="hidden bg-blush text-ink text-sm text-center px-4 py-2">
+  Firebase isn't configured yet. Paste your project config into <code>firebaseConfig</code> in this file.
+</div>
+
+<!-- Header -->
+<header class="text-center px-6 pt-14 pb-10 max-w-2xl mx-auto">
+  <p class="text-rose font-serif italic text-xl">Capture the Moment &amp; Share the Love</p>
+  <h1 class="font-serif font-semibold text-5xl sm:text-7xl mt-3 leading-tight">Danica <span class="text-gold font-normal italic">&amp;</span> Paolo</h1>
+  <p class="mt-4 font-serif text-2xl text-ink/80">Friday, 12 February 2027</p>
+  <div class="gold-rule w-40 mx-auto my-6"></div>
+  <p class="text-ink/75 leading-relaxed max-w-md mx-auto">
+    Thank you for celebrating with us. Snap a fresh moment with your camera and it will appear in our shared gallery for everyone to enjoy.
+  </p>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 pb-20">
+
+  <!-- Upload -->
+  <section aria-labelledby="uploadHeading" class="max-w-xl mx-auto">
+    <h2 id="uploadHeading" class="sr-only">Capture a moment</h2>
+
+    <!-- Step 1: camera -->
+    <div id="captureCard">
+      <label for="cameraInput"
+        class="block cursor-pointer text-center rounded-3xl border border-gold/60 bg-gradient-to-b from-white to-blush/60 shadow-sm px-6 py-12 active:scale-[0.99] transition-transform">
+        <span class="mx-auto mb-4 flex w-20 h-20 items-center justify-center rounded-full bg-rose text-white shadow">
+          <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.8 7.5l1.2-2h8l1.2 2H20a1.5 1.5 0 011.5 1.5v9A1.5 1.5 0 0120 19.5H4A1.5 1.5 0 012.5 18V9A1.5 1.5 0 014 7.5h2.8z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        </span>
+        <span class="block font-serif text-3xl">Open Camera &amp; Snap a Moment</span>
+        <span id="thanks" class="block text-sm text-ink/60 mt-2">Take a photo right now. Your camera opens instantly.</span>
+      </label>
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only">
+    </div>
+
+    <p id="formError" role="alert" class="hidden mt-4 text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2"></p>
+
+    <!-- Step 2: preview + details -->
+    <form id="uploadForm" class="hidden bg-white/70 border border-gold/40 rounded-3xl shadow-sm p-5 sm:p-6 space-y-4" novalidate>
+      <img id="previewImg" alt="Preview of your photo" class="w-full max-h-[60vh] object-contain rounded-2xl bg-blush">
+      <div>
+        <label for="name" class="block text-sm mb-1">Your name <span class="text-ink/50">(optional)</span></label>
+        <input id="name" type="text" maxlength="40" autocomplete="name" placeholder="e.g. Aunt Maria"
+          class="w-full rounded-xl border border-gold/50 bg-cream px-4 py-3 focus:border-rose focus:outline-none">
+      </div>
+      <div>
+        <label for="caption" class="block text-sm mb-1">Wish or caption <span class="text-ink/50">(optional)</span></label>
+        <textarea id="caption" rows="2" maxlength="200" placeholder="Wishing you a lifetime of love"
+          class="w-full rounded-xl border border-gold/50 bg-cream px-4 py-3 focus:border-rose focus:outline-none resize-none"></textarea>
+      </div>
+
+      <div id="progressWrap" class="hidden" aria-live="polite">
+        <div class="flex items-center justify-between text-sm mb-1">
+          <span class="flex items-center gap-2">
+            <svg class="animate-spin w-4 h-4 text-rose" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 00-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            Uploading…
+          </span>
+          <span id="progressText">0%</span>
+        </div>
+        <div class="h-2 rounded-full bg-blush overflow-hidden"><div id="progressBar" class="h-full w-0 bg-rose transition-all"></div></div>
+      </div>
+
+      <div class="flex gap-3">
+        <button id="retakeBtn" type="button" class="flex-1 rounded-full border border-gold text-ink py-3.5 hover:bg-blush/50 disabled:opacity-50 transition-colors">Retake</button>
+        <button id="submitBtn" type="submit" class="flex-[2] rounded-full bg-rose text-white font-medium py-3.5 hover:bg-[#a35c67] disabled:opacity-60 disabled:cursor-not-allowed transition-colors">Upload to Wedding Gallery</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Gallery -->
+  <section aria-labelledby="galleryHeading" class="mt-16">
+    <div class="text-center mb-8">
+      <h2 id="galleryHeading" class="font-serif text-4xl">Our guests' memories</h2>
+      <p id="count" class="text-ink/60 text-sm mt-1"></p>
+      <div class="gold-rule w-28 mx-auto mt-4"></div>
+    </div>
+    <p id="empty" class="text-center text-ink/60 py-10">No memories yet. Be the first to share one.</p>
+    <div id="gallery" class="masonry"></div>
+  </section>
+</main>
+
+<footer class="text-center text-sm text-ink/50 pb-10">Made with love for Danica &amp; Paolo</footer>
+
+<!-- Lightbox -->
+<div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Media preview">
+  <button id="lbClose" class="absolute top-4 right-4 text-white text-4xl leading-none w-11 h-11" aria-label="Close preview">&times;</button>
+  <div id="lbMedia" class="max-w-full max-h-[75vh] flex items-center justify-center"></div>
+  <div class="text-center text-white mt-4 max-w-xl">
+    <p id="lbCaption" class="font-serif text-xl"></p>
+    <p id="lbMeta" class="text-sm text-white/70 mt-1"></p>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+  import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  // ===== 1. PASTE YOUR FIREBASE CONFIG HERE (Project settings > Your apps > Web app) =====
+  const firebaseConfig = {
+    apiKey: "AIzaSyAMFGQuix88k5mmTOroYZTEaC_9L2q7aGQ",
+    authDomain: "controlc-e3286.firebaseapp.com",
+    projectId: "controlc-e3286",
+    storageBucket: "controlc-e3286.firebasestorage.app",
+    messagingSenderId: "756534748729",
+    appId: "1:756534748729:web:61472faa50ba6bf8268fe8"
+  };
+  // ========================================================================================
+
+  const MAX_MB = 100;
+  const $ = (id) => document.getElementById(id);
+  const configured = !firebaseConfig.apiKey.startsWith("YOUR_");
+  if (!configured) $("setupNotice").classList.remove("hidden");
+
+  let storage, db;
+  if (configured) {
+    const app = initializeApp(firebaseConfig);
+    storage = getStorage(app);
+    db = getFirestore(app);
+  }
+
+  // ---------- Camera capture + upload ----------
+  // Guests must take a fresh photo. Photos older than this many minutes are rejected (set 0 to disable).
+  const FRESH_MINUTES = 10;
+  const input = $("cameraInput");
+  let previewUrl = null;
+  const showError = (msg) => { const e = $("formError"); e.textContent = msg; e.classList.toggle("hidden", !msg); };
+
+  function clearPhoto() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    input.value = "";
+    $("previewImg").removeAttribute("src");
+    $("uploadForm").classList.add("hidden");
+    $("captureCard").classList.remove("hidden");
+  }
+
+  input.addEventListener("change", () => {
+    showError("");
+    const f = input.files[0];
+    if (!f) return;
+    if (!f.type.startsWith("image/")) { showError("Please take a photo with your camera."); input.value = ""; return; }
+    if (f.size > MAX_MB * 1024 * 1024) { showError(`That photo is over ${MAX_MB} MB. Please try again.`); input.value = ""; return; }
+    if (FRESH_MINUTES > 0 && Date.now() - f.lastModified > FRESH_MINUTES * 60000) {
+      showError("Please snap a new photo with your camera instead of choosing an old one.");
+      input.value = ""; return;
+    }
+    previewUrl = URL.createObjectURL(f);
+    $("previewImg").src = previewUrl;
+    $("captureCard").classList.add("hidden");
+    $("uploadForm").classList.remove("hidden");
+  });
+
+  $("retakeBtn").addEventListener("click", () => { showError(""); clearPhoto(); input.click(); });
+
+  $("uploadForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    showError("");
+    if (!configured) return showError("Add your Firebase config first.");
+    const file = input.files[0];
+    if (!file) return showError("Take a photo first.");
+
+    const name = $("name").value.trim() || "A loving guest";
+    const caption = $("caption").value.trim();
+    const ext = (file.type.split("/")[1] || "jpg").replace(/[^\w]/g, "");
+    const path = `wedding/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const task = uploadBytesResumable(ref(storage, path), file, { contentType: file.type });
+
+    setBusy(true);
+    task.on("state_changed",
+      (snap) => {
+        const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
+        $("progressBar").style.width = pct + "%";
+        $("progressText").textContent = pct + "%";
+      },
+      (err) => { console.error(err); showError("Upload failed. Check your connection and try again."); setBusy(false); },
+      async () => {
+        try {
+          const url = await getDownloadURL(task.snapshot.ref);
+          await addDoc(collection(db, "wedding_media"), {
+            name, caption, url, path, type: "image", createdAt: serverTimestamp()
+          });
+          setBusy(false);
+          $("caption").value = "";
+          clearPhoto();
+          $("thanks").textContent = "Thank you! Tap to snap another moment.";
+        } catch (err) {
+          console.error(err);
+          showError("Your photo uploaded but the details didn't save. Please try again.");
+          setBusy(false);
+        }
+      });
+  });
+
+  function setBusy(busy) {
+    $("submitBtn").disabled = busy;
+    $("retakeBtn").disabled = busy;
+    $("progressWrap").classList.toggle("hidden", !busy);
+    if (!busy) { $("progressBar").style.width = "0%"; $("progressText").textContent = "0%"; }
+  }
+
+  // ---------- Live gallery ----------
+  const gallery = $("gallery");
+
+  function fmt(ts) {
+    return ts ? ts.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+  }
+
+  function render(items) {
+    gallery.replaceChildren();
+    $("empty").classList.toggle("hidden", items.length > 0);
+    $("count").textContent = items.length ? `${items.length} shared so far` : "";
+
+    items.forEach((m) => {
+      const card = document.createElement("article");
+      card.className = "card bg-white rounded-2xl overflow-hidden border border-gold/30 shadow-sm";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "relative block w-full text-left";
+      btn.setAttribute("aria-label", `Open ${m.type} from ${m.name}`);
+
+      let media;
+      if (m.type === "video") {
+        media = document.createElement("video");
+        media.src = m.url + "#t=0.1";
+        media.preload = "metadata";
+        media.muted = true;
+        media.playsInline = true;
+        const play = document.createElement("span");
+        play.className = "absolute inset-0 flex items-center justify-center";
+        play.innerHTML = '<span class="w-12 h-12 rounded-full bg-white/85 text-rose flex items-center justify-center text-xl pl-1">&#9654;</span>';
+        btn.append(media, play);
+      } else {
+        media = document.createElement("img");
+        media.src = m.url;
+        media.loading = "lazy";
+        media.alt = m.caption || `Photo shared by ${m.name}`;
+        btn.append(media);
+      }
+      media.className = "w-full h-auto block bg-blush";
+      btn.addEventListener("click", () => openLightbox(m));
+
+      const info = document.createElement("div");
+      info.className = "p-3";
+      const who = document.createElement("p");
+      who.className = "font-serif text-lg leading-tight";
+      who.textContent = m.name;
+      info.append(who);
+      if (m.caption) {
+        const cap = document.createElement("p");
+        cap.className = "text-sm text-ink/80 mt-1 break-words";
+        cap.textContent = m.caption;
+        info.append(cap);
+      }
+      const time = document.createElement("p");
+      time.className = "text-xs text-ink/50 mt-2";
+      time.textContent = fmt(m.createdAt);
+      info.append(time);
+
+      card.append(btn, info);
+      gallery.append(card);
+    });
+  }
+
+  if (configured) {
+    const q = query(collection(db, "wedding_media"), orderBy("createdAt", "desc"));
+    onSnapshot(q,
+      (snap) => render(snap.docs.map((d) => {
+        const data = d.data({ serverTimestamps: "estimate" });
+        return { id: d.id, ...data, createdAt: data.createdAt?.toDate?.() };
+      })),
+      (err) => { console.error(err); showError("Couldn't load the gallery. Check your Firebase rules."); });
+  }
+
+  // ---------- Lightbox ----------
+  const lb = $("lightbox");
+  let lastFocus = null;
+
+  function openLightbox(m) {
+    lastFocus = document.activeElement;
+    const box = $("lbMedia");
+    box.replaceChildren();
+    let el;
+    if (m.type === "video") {
+      el = document.createElement("video");
+      el.controls = true; el.autoplay = true; el.playsInline = true;
+    } else {
+      el = document.createElement("img");
+      el.alt = m.caption || `Photo shared by ${m.name}`;
+    }
+    el.src = m.url;
+    el.className = "max-w-full max-h-[75vh] rounded-lg object-contain";
+    box.append(el);
+    $("lbCaption").textContent = m.caption || "";
+    $("lbMeta").textContent = `${m.name} · ${fmt(m.createdAt)}`;
+    lb.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    $("lbClose").focus();
+  }
+
+  function closeLightbox() {
+    lb.classList.add("hidden");
+    $("lbMedia").replaceChildren();   // stops video playback
+    document.body.style.overflow = "";
+    lastFocus?.focus();
+  }
+
+  $("lbClose").addEventListener("click", closeLightbox);
+  lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !lb.classList.contains("hidden")) closeLightbox(); });
+</script>
+</body>
+</html>
