@@ -108,6 +108,8 @@
     <div class="text-center mb-8">
       <h2 id="galleryHeading" class="font-serif text-4xl">Our guests' memories</h2>
       <p id="count" class="text-ink/60 text-sm mt-1"></p>
+      <button id="downloadAll" disabled class="mt-4 rounded-full bg-rose text-white px-6 py-3 disabled:opacity-50">↓ Download All Photos (.ZIP)</button>
+      <p id="downloadStatus" role="status" class="text-sm mt-2 text-ink/70"></p>
       <div class="gold-rule w-28 mx-auto mt-4"></div>
     </div>
     <p id="empty" class="text-center text-ink/60 py-10">No memories yet. Be the first to share one.</p>
@@ -177,13 +179,15 @@
     try {
       user=await ready;
       for(const file of [...files]){
-        let path, stored=false;
+        let path, stored=false, stage="Image compression";
         try {
           const blob=await compress(file); path=`${user.id}/${crypto.randomUUID()}.jpg`;
+          stage="Storage upload";
           const upload=await bucket.upload(path,blob,{contentType:"image/jpeg",upsert:false}); if(upload.error)throw upload.error; stored=true;
+          stage="Database insert";
           const result=await db.from("wedding_media").insert({guest_name:$("name").value.trim()||"A loving guest",caption:$("caption").value.trim(),file_path:path}); if(result.error)throw result.error;
           done++;
-        }catch(err){if(stored)await bucket.remove([path]); failed.push(file); showError(`${file.name}: ${err.message || err}`);}
+        }catch(err){if(stored)await bucket.remove([path]); failed.push(file); showError(`${stage} — ${file.name}: ${err.message || err}`);}
         const pct=Math.round((done+failed.length)/total*100); $("progressBar").style.width=pct+"%";$("progressText").textContent=`${done+failed.length}/${total}`;
       }
       if(done)success(`${done} photo(s) shared successfully!`);
@@ -193,6 +197,38 @@
   });
   // ---------- Live gallery ----------
   const gallery = $("gallery");
+  const downloadIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg>';
+  function saveBlob(blob, filename) {
+    const url=URL.createObjectURL(blob), a=document.createElement("a");
+    a.href=url; a.download=filename; document.body.append(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  async function photoBlob(path) {
+    const {data,error}=await bucket.download(path); if(error)throw error; return data;
+  }
+  let zipping=false;
+  $("downloadAll").addEventListener("click", async()=>{
+    if(zipping)return; zipping=true; $("downloadAll").disabled=true;
+    const status=$("downloadStatus");
+    try {
+      status.textContent="Preparing wedding photos…";
+      const {default:JSZip}=await import("https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm");
+      const zip=new JSZip(), rows=[];
+      for(let offset=0;;offset+=100){
+        const {data,error}=await db.from("wedding_media").select("id,file_path").order("id").range(offset,offset+99);
+        if(error)throw error; rows.push(...data); if(data.length<100)break;
+      }
+      if(!rows.length){status.textContent="No photos to download yet.";return;}
+      for(let i=0;i<rows.length;i++){
+        status.textContent=`Downloading photo ${i+1} of ${rows.length}…`;
+        zip.file(`wedding-${rows[i].id}.jpg`,await photoBlob(rows[i].file_path));
+      }
+      status.textContent="Creating ZIP file…";
+      saveBlob(await zip.generateAsync({type:"blob",compression:"STORE"}),"Danica-and-Paolo-Wedding-Photos.zip");
+      status.textContent=`ZIP prepared with ${rows.length} photos.`;
+    }catch(err){status.textContent="Download failed: "+(err.message||err);}
+    finally{zipping=false; $("downloadAll").disabled=false;}
+  });
 
   function fmt(ts) {
     return ts ? ts.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
@@ -200,6 +236,7 @@
 
   function render(items) {
     gallery.replaceChildren();
+    $("downloadAll").disabled=zipping || !items.length;
     $("empty").classList.toggle("hidden", items.length > 0);
     $("count").textContent = items.length ? `${items.length} shared so far` : "";
 
@@ -250,7 +287,22 @@
       time.textContent = fmt(m.createdAt);
       info.append(time);
 
-      card.append(btn, info);
+      const photoWrap=document.createElement("div");
+      photoWrap.className="relative";
+      const download=document.createElement("button");
+      download.type="button";
+      download.className="absolute top-2 right-2 z-10 w-10 h-10 rounded-full bg-white/35 text-ink opacity-60 flex items-center justify-center transition-opacity hover:opacity-100 hover:bg-white/90 focus-visible:opacity-100 disabled:opacity-30";
+      download.innerHTML=downloadIcon;
+      download.title="Download photo";
+      download.setAttribute("aria-label",`Download photo from ${m.name}`);
+      download.addEventListener("click",async()=>{
+        download.disabled=true;
+        try{saveBlob(await photoBlob(m.path),`wedding-${m.id}.jpg`);}
+        catch(err){$("downloadStatus").textContent="Download failed: "+(err.message||err);}
+        finally{download.disabled=false;}
+      });
+      photoWrap.append(btn,download);
+      card.append(photoWrap, info);
       gallery.append(card);
     });
   }
@@ -262,7 +314,7 @@
       const {data,error}=await db.from("wedding_media").select("id,guest_name,caption,file_path,created_at").order("created_at",{ascending:false}).limit(100); if(error)throw error;
       const signed=data.length?await bucket.createSignedUrls(data.map(m=>m.file_path),3600):{data:[]}; if(signed.error)throw signed.error;
       const links=new Map(signed.data.map(x=>[x.path,x.signedUrl]));
-      render(data.filter(m=>links.get(m.file_path)).map(m=>({id:m.id,name:m.guest_name||"A loving guest",caption:m.caption,url:links.get(m.file_path),type:"image",createdAt:new Date(m.created_at)})));
+      render(data.filter(m=>links.get(m.file_path)).map(m=>({id:m.id,path:m.file_path,name:m.guest_name||"A loving guest",caption:m.caption,url:links.get(m.file_path),type:"image",createdAt:new Date(m.created_at)})));
       $("count").textContent=data.length?`Showing ${data.length} latest memories`:"";
     }catch(err){showError("Gallery: "+(err.message||err));}finally{refreshing=false;}
   }
