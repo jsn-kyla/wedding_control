@@ -40,7 +40,7 @@
   @media(min-width:768px){ .app-nav { left:50%;right:auto;transform:translateX(-50%);width:600px;bottom:16px;border:1px solid #e6d7c8;border-radius:24px;box-shadow:0 8px 35px #4a3b3b18; } }
 </style>
 </head>
-<body class="font-sans antialiased">
+<body class="font-sans antialiased"><div id="welcome" class="fixed inset-0 z-[100] bg-cream overflow-auto flex items-center justify-center p-5"><form id="joinForm" class="w-full max-w-sm bg-white rounded-3xl p-7 text-center space-y-5 shadow-sm"><p class="text-gold font-serif text-3xl">D &amp; P</p><p class="text-rose italic">Welcome to our wedding</p><h1 class="font-serif text-5xl">Danica &amp; Paolo</h1><p>12 February 2027</p><label for="joinName" class="block">What should we call you?</label><input id="joinName" required maxlength="40" autocomplete="nickname" placeholder="Name or username" class="w-full border border-gold rounded-xl p-3"><button id="joinBtn" disabled class="w-full rounded-full bg-rose text-white p-3 disabled:opacity-50">Join the celebration</button><p id="joinStatus" role="status" class="text-sm">Connecting…</p><p class="text-xs">No email or password. Your shared photos and wishes can be viewed and downloaded by other guests.</p></form></div>
 
 <!-- Setup notice (Connection notice) -->
 <div id="setupNotice" class="hidden bg-blush text-ink text-sm text-center px-4 py-2">
@@ -59,39 +59,18 @@
 </section>
   <!-- Upload -->
   <section data-screen="capture" hidden aria-labelledby="uploadHeading" class="max-w-xl mx-auto">
-    <h2 id="uploadHeading" class="font-serif text-4xl mb-2">Share a memory</h2><p class="text-sm text-ink/60 mb-5">Choose a photo and leave a little love.</p>
+    <h2 id="uploadHeading" class="font-serif text-4xl mb-2">Share a memory</h2><p class="text-sm text-ink/60 mb-5">Capture several moments, then share them together.</p>
 
-    <!-- Step 1: camera -->
-    <div id="captureCard">
-      <label for="cameraInput"
-        class="block cursor-pointer text-center rounded-3xl border border-gold/60 bg-gradient-to-b from-white to-blush/60 shadow-sm px-6 py-12 active:scale-[0.99] transition-transform">
-        <span class="mx-auto mb-4 flex w-20 h-20 items-center justify-center rounded-full bg-rose text-white shadow">
-          <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.8 7.5l1.2-2h8l1.2 2H20a1.5 1.5 0 011.5 1.5v9A1.5 1.5 0 0120 19.5H4A1.5 1.5 0 012.5 18V9A1.5 1.5 0 014 7.5h2.8z"/><circle cx="12" cy="13" r="3.5"/></svg>
-        </span>
-        <span class="block font-serif text-3xl">Take a Photo</span>
-        <span id="thanks" class="block text-sm text-ink/60 mt-2">Capture a special moment.</span>
-      </label>
-      <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only">
-      <label for="galleryInput" class="block cursor-pointer text-center rounded-3xl border border-gold/60 bg-white px-6 py-6 mt-3"><span class="block font-serif text-3xl">Upload Photos</span><span class="text-sm text-ink/60">Choose up to 20 photos from your device</span></label>
-      <input id="galleryInput" type="file" accept="image/*" multiple class="sr-only">
-    </div>
-
+<div id="captureCard" class="rounded-3xl bg-neutral-900 text-white p-3 space-y-3">
+<div class="relative rounded-2xl overflow-hidden bg-black"><video id="camera" autoplay muted playsinline class="w-full aspect-[4/3] object-contain"></video><p id="cameraStatus" class="text-center text-xs p-2" role="status">Opening camera…</p></div>
+<div class="flex items-center justify-around"><button id="importBtn" class="p-3">▧ Import</button><button id="shutter" disabled aria-label="Take photo" class="w-16 h-16 rounded-full border-4 border-white bg-rose disabled:opacity-40">●</button><button id="flip" class="p-3">↻ Flip</button></div>
+<div class="flex justify-center gap-4 text-xs"><button id="retryCamera" class="underline">Enable camera</button><button id="nativeCamera" class="underline">Device camera</button></div>
+<input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only"><input id="galleryInput" type="file" accept="image/*" multiple class="sr-only"></div>
     <p id="success" role="status" class="hidden mt-4 text-sm text-green-800 bg-green-50 rounded-lg px-3 py-2"></p><p id="formError" role="alert" class="hidden mt-4 text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2"></p>
 
     <!-- Step 2: preview + details -->
     <form id="uploadForm" class="hidden bg-white/70 border border-gold/40 rounded-3xl shadow-sm p-5 sm:p-6 space-y-4" novalidate>
       <div id="previews" class="grid grid-cols-3 gap-2"></div><p id="selectionCount" class="text-sm"></p>
-      <div>
-        <label for="name" class="block text-sm mb-1">Your name <span class="text-ink/50">(optional)</span></label>
-        <input id="name" type="text" maxlength="40" autocomplete="name" placeholder="e.g. Aunt Maria"
-          class="w-full rounded-xl border border-gold/50 bg-cream px-4 py-3 focus:border-rose focus:outline-none">
-      </div>
-      <div>
-        <label for="caption" class="block text-sm mb-1">Wish or caption <span class="text-ink/50">(optional)</span></label>
-        <textarea id="caption" rows="2" maxlength="200" placeholder="Wishing you a lifetime of love"
-          class="w-full rounded-xl border border-gold/50 bg-cream px-4 py-3 focus:border-rose focus:outline-none resize-none"></textarea>
-      </div>
-
       <div id="progressWrap" class="hidden" aria-live="polite">
         <div class="flex items-center justify-between text-sm mb-1">
           <span class="flex items-center gap-2">
@@ -104,7 +83,7 @@
       </div>
 
       <div class="flex gap-3">
-        <button id="retakeBtn" type="button" class="flex-1 rounded-full border border-gold text-ink py-3.5 hover:bg-blush/50 disabled:opacity-50 transition-colors">Choose again</button>
+        <button id="retakeBtn" type="button" class="flex-1 rounded-full border border-gold text-ink py-3.5 hover:bg-blush/50 disabled:opacity-50 transition-colors">Clear queue</button>
         <button id="submitBtn" type="submit" class="flex-[2] rounded-full bg-rose text-white font-medium py-3.5 hover:bg-[#a35c67] disabled:opacity-60 disabled:cursor-not-allowed transition-colors">Upload to Wedding Gallery</button>
       </div>
     </form>
@@ -122,14 +101,14 @@
     <p id="empty" class="text-center text-ink/60 py-10">No memories yet. Be the first to share one.</p>
     <div id="gallery" class="masonry"></div>
   </section>
-<section data-screen="wishes" hidden class="max-w-xl mx-auto"><h2 class="font-serif text-4xl mb-2">Words of love</h2><p class="text-sm text-ink/70 mb-5">Wedding wishes shared with photos.</p><button data-go="capture" class="rounded-full bg-rose text-white px-5 py-3 mb-5">Share a photo &amp; wish</button><div id="wishesList" class="space-y-3"></div></section>
-<section data-screen="about" hidden class="max-w-xl mx-auto"><div class="hero p-8 text-center"><h2 class="font-serif text-4xl">Made with love</h2><p class="mt-4">A shared digital album for Danica &amp; Paolo, 12 February 2027.</p></div><div class="bg-white rounded-3xl p-6 mt-5 space-y-4"><h3 class="font-serif text-2xl">How it works</h3><p>Capture or select up to 20 photos, add an optional wish, and upload. Photos are compressed before sharing.</p><p>Browse the gallery or download individual photos and the full ZIP collection.</p><p class="text-sm text-ink/70">Anyone with access to the website can view and download shared photos. Only share images you have permission to share.</p></div></section>
+<section data-screen="wishes" hidden class="max-w-xl mx-auto space-y-4"><h2 class="font-serif text-4xl">Words of love</h2><p>Leave a message for Danica &amp; Paolo.</p><form id="wishForm" class="bg-white rounded-3xl p-5 space-y-3"><p id="wishAuthor" class="text-sm text-rose"></p><textarea id="wishText" required maxlength="1000" rows="4" class="w-full rounded-xl border border-gold/50 p-3" placeholder="Your wedding wish…"></textarea><button class="bg-rose text-white rounded-full px-5 py-3 w-full">Send wedding wish</button><p id="wishStatus" role="status" class="text-sm"></p></form><div id="wishesList" class="space-y-3"></div></section>
+<section data-screen="profile" hidden class="max-w-xl mx-auto space-y-4"><h2 class="font-serif text-4xl">Your profile</h2><form id="profileForm" class="bg-white rounded-3xl p-5 space-y-3"><label for="profileName">Name or username</label><input id="profileName" required maxlength="40" class="w-full rounded-xl border border-gold/50 p-3"><button class="bg-rose text-white rounded-full px-5 py-3">Save name</button><p id="profileStatus" role="status"></p></form><h3 class="font-serif text-2xl">Your photos</h3><div id="myPhotos" class="grid grid-cols-3 gap-2"></div><h3 class="font-serif text-2xl">Your wishes</h3><div id="myWishes" class="space-y-2"></div><p class="text-sm">Your name is remembered in this browser. Shared photos and wishes are visible to other guests.</p></section>
 <p id="appStatus" role="status" class="text-sm text-red-700 text-center mt-5"></p>
 </main>
 
 <footer class="text-center text-sm text-ink/50 pb-10">Made with love for Danica &amp; Paolo</footer>
 
-<nav class="app-nav" aria-label="Main navigation"><div class="nav-inner"><button class="nav-item" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg>Home</button><button class="nav-item" data-go="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 17 6-6 4 4 3-3 5 5"/><circle cx="15" cy="8" r="1"/></svg>Gallery</button><button class="nav-item" data-go="capture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="4"/></svg>Capture</button><button class="nav-item" data-go="wishes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5c-3-3-7-1-8 2-1-3-5-5-8-2-5 5 2 11 8 15 6-4 13-10 8-15z"/></svg>Wishes</button><button class="nav-item" data-go="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg>About</button></div></nav>
+<nav class="app-nav" aria-label="Main navigation"><div class="nav-inner"><button class="nav-item" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg>Home</button><button class="nav-item" data-go="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 17 6-6 4 4 3-3 5 5"/><circle cx="15" cy="8" r="1"/></svg>Gallery</button><button class="nav-item" data-go="capture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="4"/></svg>Capture</button><button class="nav-item" data-go="wishes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5c-3-3-7-1-8 2-1-3-5-5-8-2-5 5 2 11 8 15 6-4 13-10 8-15z"/></svg>Wishes</button><button class="nav-item" data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg>Profile</button></div></nav>
 <!-- Lightbox -->
 <div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Media preview">
   <button id="lbClose" class="absolute top-4 right-4 text-white text-4xl leading-none w-11 h-11" aria-label="Close preview">&times;</button>
@@ -147,39 +126,27 @@
   const $ = id => document.getElementById(id);
   const showError = msg => { $("appStatus").textContent = msg; $("formError").textContent = msg; $("formError").classList.toggle("hidden", !msg); };
   const success = msg => { $("success").textContent = msg; $("success").classList.toggle("hidden", !msg); };
-  function navigate(page){
-    if(!["home","gallery","capture","wishes","about"].includes(page))page="home";
-    document.querySelectorAll("[data-screen]").forEach(el=>el.hidden=el.dataset.screen!==page);
-    document.querySelectorAll(".nav-item").forEach(el=>el.dataset.go===page?el.setAttribute("aria-current","page"):el.removeAttribute("aria-current"));
-    window.scrollTo(0,0);
-  }
-  document.querySelectorAll("[data-go]").forEach(el=>el.addEventListener("click",()=>{location.hash=el.dataset.go;navigate(el.dataset.go);}));
-  document.querySelectorAll("[data-pick]").forEach(el=>el.addEventListener("click",()=>{location.hash="capture";navigate("capture");if(!busy)$(el.dataset.pick).click();}));
-  window.addEventListener("hashchange",()=>navigate(location.hash.slice(1)));
-  navigate(location.hash.slice(1));
-  let files = [], urls = [], busy = false, user;
-  const ready = (async () => {
-    const {data, error} = await db.auth.getSession(); if(error) throw error;
-    if(data.session) return data.session.user;
-    const result = await db.auth.signInAnonymously(); if(result.error) throw result.error;
-    return result.data.user;
-  })();
-  function clearPhoto() {
-    urls.forEach(u => URL.revokeObjectURL(u)); urls=[]; files=[];
-    $("cameraInput").value = $("galleryInput").value = "";
-    $("previews").replaceChildren(); $("uploadForm").classList.add("hidden"); $("captureCard").classList.remove("hidden");
-  }
-  function preview() {
-    urls.forEach(u=>URL.revokeObjectURL(u)); urls=[]; $("previews").replaceChildren();
-    files.forEach(f=>{const img=document.createElement("img"); const u=URL.createObjectURL(f); urls.push(u); img.src=u; img.alt=f.name; img.className="w-full aspect-square object-cover rounded-xl"; $("previews").append(img);});
-    $("selectionCount").textContent=`${files.length} photo(s) selected`;
-  }
-  for(const id of ["cameraInput","galleryInput"]) $(id).addEventListener("change", e=>{
-    showError(""); success(""); const selected=Array.from(e.target.files); if(!selected.length)return;
-    if(selected.length>20 || selected.some(f=>!f.type.startsWith("image/") || f.size>50*1024*1024)){showError("Choose up to 20 images, each under 50 MB."); e.target.value=""; return;}
-    files=selected; preview(); $("captureCard").classList.add("hidden"); $("uploadForm").classList.remove("hidden");
-  });
-  $("retakeBtn").onclick=()=>{clearPhoto();showError("");};
+  let files=[], urls=[], busy=false, user, profile, currentPage="home", stream, cameraToken=0, facing="environment", snapping=false;
+  function stopCamera(){cameraToken++;stream?.getTracks().forEach(t=>t.stop());stream=null;$("camera").srcObject=null;$("shutter").disabled=true;}
+  async function startCamera(){if(!profile||currentPage!=="capture"||document.hidden)return;stopCamera();const token=cameraToken;$("cameraStatus").textContent="Opening camera…";try{const next=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});if(token!==cameraToken){next.getTracks().forEach(t=>t.stop());return;}stream=next;$("camera").srcObject=stream;await $("camera").play();if(token!==cameraToken)return;$("cameraStatus").textContent="Camera ready";$("shutter").disabled=busy;}catch(e){if(token===cameraToken)$("cameraStatus").textContent="Camera unavailable. Enable permission or use Device camera / Import.";}}
+  function navigate(page){if(!["home","gallery","capture","wishes","profile"].includes(page))page="home";const changed=currentPage!==page;currentPage=page;document.querySelectorAll("[data-screen]").forEach(el=>el.hidden=el.dataset.screen!==page);document.querySelectorAll(".nav-item").forEach(el=>el.dataset.go===page?el.setAttribute("aria-current","page"):el.removeAttribute("aria-current"));if(page!=="capture")stopCamera();else if(changed||!stream)startCamera();if(page==="profile"&&profile)refreshMine();window.scrollTo(0,0);}
+  document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>{location.hash=el.dataset.go;navigate(el.dataset.go);});
+  document.querySelectorAll("[data-pick]").forEach(el=>el.onclick=()=>{location.hash="capture";navigate("capture");if(!busy&&el.dataset.pick==="galleryInput")$("galleryInput").click();});
+  window.addEventListener("hashchange",()=>{if(currentPage!==location.hash.slice(1))navigate(location.hash.slice(1));});
+  document.addEventListener("visibilitychange",()=>document.hidden?stopCamera():startCamera());window.addEventListener("pagehide",stopCamera);
+  $("retryCamera").onclick=startCamera;$("flip").onclick=()=>{facing=facing==="environment"?"user":"environment";startCamera();};$("nativeCamera").onclick=()=>$("cameraInput").click();$("importBtn").onclick=()=>$("galleryInput").click();
+  const ready=(async()=>{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session)return data.session.user;const r=await db.auth.signInAnonymously();if(r.error)throw r.error;return r.data.user;})();
+  function applyProfile(p){profile=p;$("profileName").value=p.username;$("wishAuthor").textContent="Posting as "+p.username;$("welcome").classList.add("hidden");navigate(location.hash.slice(1));}
+  async function saveProfile(name){const {data,error}=await db.from("guest_profiles").upsert({id:user.id,username:name.trim()}).select().single();if(error)throw error;return data;}
+  $("joinForm").onsubmit=async e=>{e.preventDefault();if(!$("joinName").value.trim())return;$("joinBtn").disabled=true;try{applyProfile(await saveProfile($("joinName").value));await refresh();await refreshWishes();}catch(e){$("joinStatus").textContent=e.message;}finally{$("joinBtn").disabled=false;}};
+  $("profileForm").onsubmit=async e=>{e.preventDefault();if(!$("profileName").value.trim())return;try{applyProfile(await saveProfile($("profileName").value));$("profileStatus").textContent="Name saved. Future uploads use your new name.";}catch(e){$("profileStatus").textContent=e.message;}};
+  function clearPhoto(){files=[];preview();}
+  function preview(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$("previews").replaceChildren();files.forEach((f,i)=>{const wrap=document.createElement("div"),img=document.createElement("img"),b=document.createElement("button");wrap.className="relative";const u=URL.createObjectURL(f);urls.push(u);img.src=u;img.alt=f.name;img.className="w-full aspect-square object-cover rounded-xl";b.type="button";b.textContent="×";b.className="absolute top-1 right-1 bg-white rounded-full w-8 h-8";b.setAttribute("aria-label","Remove photo "+(i+1));b.onclick=()=>{if(!busy){files.splice(i,1);preview();}};wrap.append(img,b);$("previews").append(wrap);});$("selectionCount").textContent=files.length+" photos ready · saved temporarily in this tab";$("submitBtn").textContent="Upload all "+files.length+" photos";$("uploadForm").classList.toggle("hidden",!files.length);}
+  function addFiles(selected){if(busy)return;if(files.length+selected.length>20||selected.some(f=>!f.type.startsWith("image/")||f.size>50*1024*1024)){showError("Maximum 20 images per batch, each under 50 MB.");return;}files.push(...selected);showError("");success("");preview();}
+  for(const id of ["cameraInput","galleryInput"])$(id).onchange=e=>{addFiles(Array.from(e.target.files));e.target.value="";};
+  $("shutter").onclick=async()=>{if(busy||snapping||files.length>=20){if(files.length>=20)showError("Upload your 20 photos before taking more.");return;}const v=$("camera");if(!v.videoWidth)return;snapping=true;try{const c=document.createElement("canvas"),scale=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);c.getContext("2d").drawImage(v,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));if(blob)addFiles([new File([blob],`capture-${Date.now()}.jpg`,{type:"image/jpeg"})]);}finally{snapping=false;}};
+  $("retakeBtn").onclick=()=>{if(confirm("Discard all pending photos?"))clearPhoto();};
+  window.addEventListener("beforeunload",e=>{if(files.length){e.preventDefault();e.returnValue="";}});
   async function compress(file){
     const url=URL.createObjectURL(file); try {
       const img=new Image(); img.src=url; await img.decode();
@@ -193,9 +160,9 @@
       } throw new Error("Could not compress this photo. Try a smaller JPEG or PNG.");
     } finally {URL.revokeObjectURL(url);}
   }
-  function setBusy(v){busy=v; $("submitBtn").disabled=v;$("retakeBtn").disabled=v;$("name").disabled=v;$("caption").disabled=v;$("progressWrap").classList.toggle("hidden",!v);}
+  function setBusy(v){busy=v; $("submitBtn").disabled=v;$("retakeBtn").disabled=v;$("shutter").disabled=v||!stream;$("importBtn").disabled=v;$("nativeCamera").disabled=v;$("progressWrap").classList.toggle("hidden",!v);}
   $("uploadForm").addEventListener("submit",async e=>{
-    e.preventDefault(); if(busy||!files.length)return; showError("");success("");setBusy(true);
+    e.preventDefault(); if(busy||!files.length||!profile)return; showError("");success("");setBusy(true);
     const total=files.length; let done=0; const failed=[];
     try {
       user=await ready;
@@ -206,13 +173,13 @@
           stage="Storage upload";
           const upload=await bucket.upload(path,blob,{contentType:"image/jpeg",upsert:false}); if(upload.error)throw upload.error; stored=true;
           stage="Database insert";
-          const result=await db.from("wedding_media").insert({guest_name:$("name").value.trim()||"A loving guest",caption:$("caption").value.trim(),file_path:path}); if(result.error)throw result.error;
+          const result=await db.from("wedding_media").insert({guest_name:profile.username,caption:"",file_path:path}); if(result.error)throw result.error;
           done++;
         }catch(err){if(stored)await bucket.remove([path]); failed.push(file); showError(`${stage} — ${file.name}: ${err.message || err}`);}
         const pct=Math.round((done+failed.length)/total*100); $("progressBar").style.width=pct+"%";$("progressText").textContent=`${done+failed.length}/${total}`;
       }
       if(done)success(`${done} photo(s) shared successfully!`);
-      if(failed.length){files=failed;preview();}else{clearPhoto();$("caption").value="";}
+      if(failed.length){files=failed;preview();}else{clearPhoto();}
       await refresh();
     }catch(err){showError(err.message||String(err));}finally{setBusy(false);}
   });
@@ -260,8 +227,7 @@
     $("recent").replaceChildren(); $("wishesList").replaceChildren();
     $("recentEmpty").classList.toggle("hidden",items.length>0);
     items.slice(0,6).forEach(m=>{const b=document.createElement("button"), im=document.createElement("img");im.src=m.url;im.alt=m.caption||"Wedding memory";im.loading="lazy";im.className="aspect-square w-full object-cover rounded-2xl";b.append(im);b.onclick=()=>openLightbox(m);$("recent").append(b);});
-    const wishes=items.filter(m=>m.caption); wishes.forEach(m=>{const card=document.createElement("article"), p=document.createElement("p"), n=document.createElement("p");card.className="bg-white rounded-2xl border border-gold/30 p-5";p.className="font-serif text-2xl break-words";p.textContent=m.caption;n.className="text-sm text-rose mt-2";n.textContent=m.name;card.append(p,n);$("wishesList").append(card);});
-    if(!wishes.length)$("wishesList").textContent="No wishes yet. Share a photo with a caption to leave one.";
+
     $("downloadAll").disabled=zipping || !items.length;
     $("empty").classList.toggle("hidden", items.length > 0);
     $("count").textContent = items.length ? `${items.length} shared so far` : "";
@@ -344,7 +310,12 @@
       $("count").textContent=data.length?`Showing ${data.length} latest memories`:"";
     }catch(err){showError("Gallery: "+(err.message||err));}finally{refreshing=false;}
   }
-  ready.then(async u=>{user=u; await refresh(); db.channel("wedding-gallery").on("postgres_changes",{event:"*",schema:"public",table:"wedding_media"},()=>refresh()).subscribe(); setInterval(refresh,60000);}).catch(err=>showError("Connection: "+(err.message||err)));
+  function wishCard(w){const el=document.createElement("article"),name=document.createElement("p"),msg=document.createElement("p");el.className="bg-white rounded-2xl border border-gold/30 p-5";name.className="text-rose text-sm mb-2";name.textContent=w.guest_name;msg.className="whitespace-pre-wrap break-words";msg.textContent=w.message;el.append(name,msg);return el;}
+  async function refreshWishes(){if(!profile)return;const {data,error}=await db.from("wedding_wishes").select("*").order("created_at",{ascending:false}).limit(100);if(error){$("wishStatus").textContent=error.message;return;}$("wishesList").replaceChildren(...data.map(wishCard));if(!data.length)$("wishesList").textContent="Be the first to leave a wish.";}
+  $("wishForm").onsubmit=async e=>{e.preventDefault();if(!profile)return;const message=$("wishText").value.trim();if(!message)return;const btn=e.target.querySelector("button");btn.disabled=true;try{const {error}=await db.from("wedding_wishes").insert({message,guest_name:profile.username});if(error)throw error;$("wishText").value="";$("wishStatus").textContent="Your wish has been shared!";await refreshWishes();}catch(e){$("wishStatus").textContent=e.message;}finally{btn.disabled=false;}};
+  async function refreshMine(){const [photos,wishes]=await Promise.all([db.from("wedding_media").select("id,file_path,guest_name,created_at").eq("uploaded_by",user.id).order("created_at",{ascending:false}).limit(100),db.from("wedding_wishes").select("*").eq("guest_id",user.id).order("created_at",{ascending:false}).limit(100)]);if(photos.error||wishes.error){$("profileStatus").textContent=(photos.error||wishes.error).message;return;}$("myPhotos").replaceChildren();if(photos.data.length){const signed=await bucket.createSignedUrls(photos.data.map(x=>x.file_path),3600);if(!signed.error){signed.data.forEach(x=>{if(!x.signedUrl)return;const img=document.createElement("img");img.src=x.signedUrl;img.alt="Your photo";img.className="aspect-square object-cover rounded-xl w-full";$("myPhotos").append(img);});}}else $("myPhotos").textContent="No photos yet.";$("myWishes").replaceChildren(...wishes.data.map(wishCard));if(!wishes.data.length)$("myWishes").textContent="No wishes yet.";}
+  ready.then(async u=>{user=u;const {data,error}=await db.from("guest_profiles").select("*").eq("id",u.id).maybeSingle();if(error)throw error;$("joinBtn").disabled=false;$("joinStatus").textContent="";if(data){applyProfile(data);await refresh();await refreshWishes();}db.channel("wedding-gallery").on("postgres_changes",{event:"*",schema:"public",table:"wedding_media"},()=>{if(profile)refresh();}).on("postgres_changes",{event:"*",schema:"public",table:"wedding_wishes"},refreshWishes).subscribe();setInterval(()=>{if(profile){refresh();refreshWishes();}},60000);}).catch(err=>{$("joinStatus").textContent="Connection: "+(err.message||err);});
+  navigate(location.hash.slice(1));
 
   // ---------- Lightbox ----------
   const lb = $("lightbox");
